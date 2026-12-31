@@ -117,38 +117,39 @@ img.onload = ready;
 img.onerror = failed;
 if (img.complete) img.naturalWidth ? ready() : failed();
 
-/* Faint particles */
+/* Floating particles */
 const sky = $('sky'), c = sky.getContext('2d');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const colors = ['#ffffff', '#2563eb', '#ff3d8b', '#ff9f1a', '#7c4dff'];
 let W, H, dots = [];
 function seed() {
   const r = Math.min(devicePixelRatio, 2);
   W = innerWidth; H = innerHeight;
   sky.width = W * r; sky.height = H * r;
   c.setTransform(r, 0, 0, r, 0, 0);
-  dots = Array.from({ length: Math.min(80, W * H / 14000 | 0) }, () => ({
-    x: Math.random() * W, y: Math.random() * H,
-    vx: (Math.random() - .5) * .35, vy: (Math.random() - .5) * .35, r: Math.random() * 2 + 1
+  const count = Math.max(36, Math.min(90, W * H / 12000 | 0));
+  dots = Array.from({ length: count }, (_, i) => ({
+    x: Math.random() * W, y: Math.random() * H, r: Math.random() * 3 + 1.5,
+    v: Math.random() * .5 + .25, phase: Math.random() * 7, color: colors[i % colors.length]
   }));
 }
-function frame() {
+function frame(t = 0) {
   c.clearRect(0, 0, W, H);
-  dots.forEach((a, i) => {
-    a.x = (a.x + a.vx + W) % W;
-    a.y = (a.y + a.vy + H) % H;
-    c.fillStyle = i % 4 ? '#144a9740' : '#e9a50070';
-    c.beginPath(); c.arc(a.x, a.y, a.r, 0, 7); c.fill();
-    for (const b of dots.slice(i + 1)) {
-      const d = Math.hypot(a.x - b.x, a.y - b.y);
-      if (d < 110) {
-        c.strokeStyle = `rgba(20,74,151,${.12 * (1 - d / 110)})`;
-        c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
-      }
-    }
-  });
-  requestAnimationFrame(frame);
+  c.globalAlpha = .55;
+  c.shadowBlur = 10;
+  for (const d of dots) {
+    if (!still) d.y -= d.v;
+    if (d.y < -10) { d.y = H + 10; d.x = Math.random() * W; }
+    c.fillStyle = c.shadowColor = d.color;
+    c.beginPath();
+    c.arc(d.x + Math.sin(t / 1400 + d.phase) * 16, d.y, d.r, 0, 7);
+    c.fill();
+  }
+  if (!still) requestAnimationFrame(frame);
 }
-addEventListener('resize', seed);
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { seed(); frame(); }
+addEventListener('resize', () => { seed(); if (still) frame(); });
+seed();
+frame();
 
 /* Offline support and automatic routine updates */
 if ('serviceWorker' in navigator) {
