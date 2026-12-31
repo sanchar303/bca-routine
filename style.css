@@ -1,0 +1,22 @@
+:root{--blue:#144a97;--gold:#fdb913;--bg:#eef1f6;--bar:#fff;--text:#14213d;--line:#d8deea;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1626;--bar:#152036;--text:#eef2fa;--line:#27344f}}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-columns:minmax(0,1fr);height:100dvh;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:var(--bar);border-bottom:3px solid var(--gold)}
+header img{background:#fff;border-radius:6px;padding:2px 4px}
+h1{font-size:1.05rem;font-weight:650;border-left:1px solid var(--line);padding-left:14px}
+main{display:flex;overflow:auto;padding:12px;text-align:center}
+#routine{width:100%;height:100%;object-fit:contain;cursor:zoom-in}
+.zoomed #routine{height:auto;max-width:none;flex:none;margin:auto;cursor:zoom-out}
+#error{margin:auto;max-width:30ch}
+nav{display:flex;justify-content:center;gap:8px;padding:8px 12px}
+nav>*{flex:1;max-width:160px;min-height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:var(--bar);color:inherit;font:600 .92rem system-ui,sans-serif;text-decoration:none;cursor:pointer}
+nav>a{background:var(--blue);border-color:var(--blue);color:#fff}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+footer{text-align:center;font-size:.8rem;opacity:.75;padding:0 12px calc(8px + env(safe-area-inset-bottom))}
+footer a{color:inherit}
+/* Phones held sideways: give the routine more height */
+@media (max-height:500px){header{padding-block:4px}footer{display:none}nav{padding-block:4px}nav>*{min-height:36px}}
+@media print{@page{size:landscape;margin:8mm}header,nav,footer{display:none}body{display:block;height:auto;background:#fff}main{padding:0;overflow:visible}#routine{width:100%!important;height:auto}}
