@@ -1,5 +1,5 @@
-const CACHE = 'bca-v1';
-const FILES = ['/', '/style.css', '/thames.svg', '/bca.png'];
+const CACHE = 'bca-v2';
+const FILES = ['/', '/style.css', '/app.js', '/thames.svg', '/bca.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE)

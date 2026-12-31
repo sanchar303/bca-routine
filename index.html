@@ -2,94 +2,61 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="google-site-verification" content="vZf_KIr25SHmvEpqedDMWlndOo4jdII54GfrObjJx6k" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BCA Routine | Thames College</title>
 <meta name="description" content="Latest BCA class routine of Thames College. View, zoom, download and share on phone or laptop.">
-<meta name="theme-color" content="#144a97">
+<meta name="theme-color" content="#f4f7ff">
 <link rel="canonical" href="https://bca-routine.pages.dev/">
 <meta property="og:title" content="BCA Routine | Thames College">
 <meta property="og:image" content="https://bca-routine.pages.dev/bca.png">
-<meta property="og:url" content="https://bca-routine.pages.dev/">
 <link rel="icon" href="https://thamescollege.edu.np/dist/favicon/apple-icon-180x180.png">
 <link rel="apple-touch-icon" href="https://thamescollege.edu.np/dist/favicon/apple-icon-180x180.png">
 <link rel="preload" as="image" href="bca.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
 </head>
 <body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<canvas id="sky" aria-hidden="true"></canvas>
+
 <header>
   <img src="thames.svg" alt="Thames College" width="90" height="32">
   <h1>BCA class routine</h1>
+  <time id="today"></time>
 </header>
 
-<main id="stage">
-  <img id="routine" src="bca.png" alt="BCA class routine, Thames College" fetchpriority="high">
-  <p id="error" hidden>The routine didn’t load. Check your connection and reload the page.</p>
+<main>
+  <div class="frame">
+    <div id="stage" tabindex="0" role="button" aria-label="Class routine. Press Enter to zoom in or out">
+      <img id="routine" src="bca.png" alt="BCA class routine, Thames College" draggable="false" fetchpriority="high">
+      <p id="error" hidden>The routine didn’t load. Check your connection and reload.</p>
+    </div>
+    <span id="hint">Tap to zoom</span>
+  </div>
 </main>
 
-<nav aria-label="Routine actions">
-  <button id="zoom" type="button" aria-pressed="false">Zoom in</button>
-  <a href="bca.png" download="bca-routine.png">Download</a>
-  <button id="share" type="button">Share</button>
-</nav>
+<div class="dock" id="dock">
+  <button class="act" id="download" type="button">
+    <span class="tip">Download</span>
+    <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></svg>
+  </button>
+  <button class="act" id="share" type="button">
+    <span class="tip">Share</span>
+    <svg viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M5 13v8h14v-8"/></svg>
+  </button>
+  <button id="fab" type="button" aria-label="Download and share" aria-expanded="false">
+    <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+  </button>
+</div>
 
-<footer>© <span id="year">2026</span> <a href="https://share.google/tNtnkkDDA599pRGmx" target="_blank" rel="noopener">Sanchar Koirala</a></footer>
+<div id="toast" role="status"></div>
 
-<script>
-const $ = id => document.getElementById(id);
-const stage = $('stage'), img = $('routine'), zoom = $('zoom'), share = $('share');
-$('year').textContent = new Date().getFullYear();
-
-// Zoom toward the tapped point (or the centre); tap again to fit.
-function toggle(e) {
-  const on = !stage.classList.contains('zoomed');
-  let x = .5, y = .5;
-  if (on && e && e.target === img && e.clientX) {
-    const r = img.getBoundingClientRect();
-    const s = Math.min(r.width / img.naturalWidth, r.height / img.naturalHeight);
-    const w = img.naturalWidth * s, h = img.naturalHeight * s;
-    x = (e.clientX - r.left - (r.width - w) / 2) / w;
-    y = (e.clientY - r.top - (r.height - h) / 2) / h;
-  }
-  img.style.width = on ? Math.max(stage.clientWidth * 1.8, 1400) + 'px' : '';
-  stage.classList.toggle('zoomed', on);
-  zoom.textContent = on ? 'Fit to screen' : 'Zoom in';
-  zoom.setAttribute('aria-pressed', on);
-  if (on) stage.scrollTo(x * img.offsetWidth - stage.clientWidth / 2,
-                         y * img.offsetHeight - stage.clientHeight / 2);
-}
-img.onclick = zoom.onclick = toggle;
-addEventListener('keydown', e => {
-  if (e.key === 'Escape' && stage.classList.contains('zoomed')) toggle();
-});
-
-share.onclick = async () => {
-  const data = { title: 'BCA Routine', url: location.origin };
-  try {
-    if (navigator.share) return await navigator.share(data);
-    await navigator.clipboard.writeText(data.url);
-    share.textContent = 'Link copied';
-    setTimeout(() => share.textContent = 'Share', 2000);
-  } catch {}
-};
-
-const failed = () => { img.hidden = true; $('error').hidden = false; };
-img.onerror = failed;
-if (img.complete && !img.naturalWidth) failed();
-
-// Offline support, and swap in a new routine as soon as one is published.
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.addEventListener('message', e => {
-    if (e.data === 'routine-updated') {
-      img.hidden = false; $('error').hidden = true;
-      img.src = 'bca.png?t=' + Date.now();
-    }
-  });
-  navigator.serviceWorker.startMessages();
-  navigator.serviceWorker.register('sw.js');
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) fetch('bca.png').catch(() => {});
-  });
-}
-</script>
+<footer>
+  <a href="https://share.google/tNtnkkDDA599pRGmx" target="_blank" rel="noopener">
+    <b>SK</b><span>Designed and built by <strong>Sanchar Koirala</strong></span>
+  </a>
+</footer>
 </body>
 </html>
