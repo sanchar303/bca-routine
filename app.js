@@ -160,3 +160,31 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js');
   document.addEventListener('visibilitychange', () => { if (!document.hidden) fetch('bca.png').catch(() => {}); });
 }
+
+/* Android app: suggested to everyone who can use the file, never inside the app itself */
+const APK = 'https://github.com/sanchar303/bca-routine-app/releases/latest/download/BCA-Routine.apk';
+const inApp = 'App' in window;
+const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+function hidePromo() {
+  $('promo').hidden = true;
+  // Stay quiet for a week. The + menu still offers the app.
+  try { localStorage.setItem('promoUntil', Date.now() + 7 * 864e5); } catch {}
+}
+function getApp() {
+  menu(false);
+  hidePromo();
+  // A button plus a temporary link: nothing shows on hover, and the file downloads at once.
+  Object.assign(document.createElement('a'), { href: APK }).click();
+  toast('Downloading. Open the file to install.');
+}
+
+if (!inApp && !apple) {
+  $('appBtn').hidden = false;
+  $('appBtn').onclick = $('promoGet').onclick = getApp;
+  $('promoClose').onclick = hidePromo;
+  let until = 0;
+  try { until = Number(localStorage.getItem('promoUntil')); } catch {}
+  if (Date.now() > until) setTimeout(() => $('promo').hidden = false, 1800);
+}
